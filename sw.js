@@ -1,5 +1,5 @@
 // Only the installable application files are cached. No workout state is stored.
-const cacheName='halfcourt-static-v2';
+const cacheName='halfcourt-static-v3';
 const base=self.registration.scope;
 const page=new URL('./',base).href;
 const manifest=new URL('manifest.webmanifest',base).href;
@@ -11,7 +11,7 @@ async function valid(url,response){
  if(url===page){
   if(!type.includes('text/html'))return false;
   const markup=await response.clone().text();
-  return markup.includes('<meta name="application-name" content="半场力量">')&&markup.includes('id="levels"')&&markup.includes('id="actor"');
+  return markup.includes('<meta name="application-name" content="半场力量">')&&markup.includes('id="showSync"')&&markup.includes('id="levels"')&&markup.includes('id="actor"');
  }
  if(url===manifest){
   try{return (await response.clone().json()).display==='standalone'}catch{return false}

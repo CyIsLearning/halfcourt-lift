@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'self' 'unsafe-inline'; frame-src 'self'; img-src 'self' data:; manifest-src 'self'; connect-src 'self'; worker-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'self' 'unsafe-inline'; frame-src 'self'; img-src 'self' data:; manifest-src 'self'; connect-src 'self' https://halfcourt-lift.packedyew512.chatgpt.site; worker-src 'self'">
 <meta name="application-name" content="半场力量">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -128,6 +128,26 @@ button{touch-action:manipulation}select{font-size:16px}
 #phoneGuide summary:after{margin-left:2px}#phoneGuide ol,#phoneGuide p{font-size:14px;color:#2e5149;line-height:1.75;margin:0 0 12px}
 #phoneGuide ol{padding-left:21px}
 @media(max-width:400px){#phoneGuide{padding:0 10px}#phoneGuide summary{font-size:13px}#phoneGuide #ready{font-size:12px}}
+.syncStrip{margin:0 0 14px}#showSync{display:flex;width:100%;gap:12px;align-items:center;padding:12px 16px;border-radius:15px;border:1px solid #d7e4dd;background:white;text-align:left}
+.cloudIcon{width:40px;height:40px;border-radius:13px;display:grid;place-items:center;color:#136652;background:#e4f5ed;flex-shrink:0}.cloudIcon svg{width:26px}
+.stateCopy{min-width:0;display:grid;flex:1;line-height:1.55}.stateCopy b{font-size:15px}.stateCopy small{font-size:13px}
+.openSync{background:#e9f4ef;color:#155348;font-size:14px;min-height:36px;display:flex;align-items:center;padding:4px 12px;border-radius:10px;font-weight:bold}
+#showSync[data-kind="warn"] .cloudIcon,#showSync[data-kind="warn"] .openSync,#connectionNote,#conflict{background:#fff1dc;color:#884416}
+#connectionNote,#conflict{font-size:14px;padding:12px 16px;border-radius:12px;margin-bottom:12px}
+#devices{font-size:15px;max-height:min(91dvh,890px);padding:21px 20px}
+#devices .line{gap:8px}#devices h3{font-size:16px;margin:0}#devices p{font-size:14px;line-height:1.7;color:#426259;margin:6px 0 12px}
+#devices input,#devices textarea{font-family:monospace;font-size:16px;color:#193d33;border:1px solid #b3cfc2;padding:10px;border-radius:10px;margin:9px 0;display:block;width:100%;background:white;resize:vertical}
+#devices #pairValue{font-size:14px;letter-spacing:.4px;background:#f4f8f5}
+#devices .solid{font-weight:bold;background:#155348;border-radius:11px;color:white;padding:10px;font-size:15px;min-height:44px;width:100%}
+#devices .pill{font-size:14px;min-height:40px}#devices .syncActions{display:flex;gap:8px}#devices .syncActions button{flex:1;font-size:14px}
+#devices details{border-top:1px solid #d9e6dd;margin-top:14px;padding-top:12px}
+#devices summary{font-size:15px;line-height:2}#devices #leavePair{margin-top:14px}#devices #notice{font-size:14px;font-weight:600;color:#984520;position:sticky;bottom:0;background:white}#notice:not(:empty){padding:10px 0}
+#devices .privacy{font-size:13px;margin:16px 0 0}#devices .syncSummary{background:#ecf6ef;padding:12px 14px;border-radius:12px;margin:16px 0}
+#devices #deviceStatus{margin-bottom:0}#devices button:disabled{opacity:.55}#devices #syncNow{white-space:nowrap}
+#phoneGuide{margin-bottom:12px}body:has(#devices[open]){overflow:hidden}
+@media(max-width:540px){#showSync{gap:9px;padding:10px}.cloudIcon{width:34px;height:36px}.stateCopy small{font-size:12px}.openSync{padding:3px 9px;font-size:13px}#devices{padding:18px 14px}#devices #pairValue{font-size:13px;letter-spacing:0}}
+@media(max-width:360px){.cloudIcon{display:none}.stateCopy b{font-size:14px}}
+
 </style>
 <main>
 <header><div class="brand"><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="12" fill="#155348"/><path d="M7 26L16 12H22L13 26ZM16 26L25 12H31L22 26Z" fill="#d7ffdc"/><circle cx="29" cy="26" r="4" fill="#ff8645"/></svg>半场 · 篮球力量</div><div class="date" id="date"></div></header>
@@ -135,9 +155,50 @@ button{touch-action:manipulation}select{font-size:16px}
  <summary><span id="guideName">添加到 iPhone 主屏幕</span><span id="ready" role="status">正在准备离线文件</span></summary>
  <ol id="howTo"><li>在 iPhone 的 Safari 中打开此网址，轻点「共享」。</li>
  <li>选择「添加到主屏幕」。如果看到「作为网页 App 打开」，保持开启，再点「添加」。</li>
- <li>首次从主屏幕启动时保持联网，看到「离线就绪」后再断网。</li></ol>
- <p>只缓存页面、图标和演示，不保存打卡或所选周期。若使用旧网址添加过图标，请从新网址重新添加。</p>
+ <li>从主屏幕启动后，打开「配对设备」，输入电脑上生成的密钥。</li></ol>
+ <p>手机记录需要联网。训练文件可离线查看。Safari 和主屏幕 App 可能使用独立存储，请在你实际使用的入口完成配对。</p>
 </details>
+<section class="syncStrip" aria-label="今日保存与同步">
+ <button id="showSync" aria-haspopup="dialog">
+  <span class="cloudIcon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="M7 18H6a4.5 4.5 0 0 1-.6-9A7 7 0 0 1 19 10a4 4 0 0 1-.5 8H17"/><path d="m9 16 3 3 4-5"/></svg></span>
+  <span class="stateCopy"><b id="syncTitle" role="status">今日进度</b><small id="syncMeta">正在读取本机记录</small></span>
+  <span class="openSync" id="syncLink">配对设备</span>
+ </button>
+</section>
+<div id="connectionNote" hidden></div>
+<dialog id="devices" aria-labelledby="devicesTitle">
+ <div class="line"><h2 id="devicesTitle">手机与电脑同步</h2><button class="pill" id="hideSync">关闭 ×</button></div>
+ <div class="syncSummary"><b id="deviceSummary"></b><p id="deviceStatus" aria-live="polite"></p></div>
+ <div id="onDisk" hidden><p>本地文件仅保存这台设备的进度。跨设备同步请在两端使用同一在线版。</p><a href="https://cyislearning.github.io/halfcourt-lift/" rel="noreferrer">打开同步版</a></div>
+ <div id="onlineSettings">
+ <div id="conflict" hidden><b>两端训练方案不同</b><p id="conflictText"></p><div class="syncActions"><button id="useRemote" class="solid">采用云端方案</button><button class="pill" id="useHere">保留本机方案</button></div></div>
+ <div id="disconnected">
+ <h3>首次连接</h3>
+ <p>在已有进度的设备生成密钥，另一台设备输入同一把密钥。iPhone 建议先添加到主屏幕，再从新图标打开并配对。</p>
+ <button id="makePair" class="solid">生成配对密钥</button>
+ </div>
+ <div id="connected" hidden>
+ <div class="line"><h3>配对密钥 · <span id="finger"></span></h3><button class="pill" id="syncNow">立即同步</button></div>
+ <p>只给自己的另一台设备使用。两端尾号应一致。请私下保管密钥，清除网站数据或移除 App 后可用它重新连接。</p>
+ <button id="reveal" class="pill">显示配对密钥</button>
+ <div id="keyField" hidden><input type="text" readonly id="pairValue" aria-label="本机配对密钥" autocomplete="off" spellcheck="false"><button class="solid" id="copyPair">复制配对密钥</button></div>
+ </div>
+ <details id="joinBox"><summary id="joinTitle">已有密钥？在这里输入</summary>
+ <p>从另一台设备复制密钥，粘贴到这里。两端训练方案一致时会合并已完成的组。</p>
+ <input type="text" id="inPair" placeholder="粘贴配对密钥" aria-label="另一台设备的配对密钥" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" maxlength="80">
+ <button class="solid" id="joinPair">连接这组设备</button>
+ </details>
+ <details id="transport" hidden><summary>同步不可用？手动传进度</summary>
+ <p>两端先使用同一配对密钥。在有进度的一端复制加密进度码，发给自己的另一台设备，在这里粘贴并导入。仅限今天有效。</p>
+ <button class="pill" id="exportDay">复制今日进度码</button>
+ <textarea id="packet" rows="3" placeholder="在接收端粘贴进度码" aria-label="今日加密进度码" autocomplete="off" spellcheck="false" maxlength="1600"></textarea>
+ <button class="solid" id="importDay">导入今日进度</button>
+ </details>
+ <button id="leavePair" class="pill" hidden>解除本机配对</button>
+ </div>
+ <div id="notice" role="status"></div>
+ <p class="privacy">按北京时间零点换日，不建历史记录。未配对时仅在本机保存。配对后上传加密的当日训练进度，密钥留在设备上，持有密钥的人可读写同一天的数据。云端过期后不可读取，后续访问时清理。</p>
+</dialog>
 <div class="hero">
 <svg class="basketball" viewBox="0 0 240 240" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
 <defs>
@@ -167,7 +228,7 @@ button{touch-action:manipulation}select{font-size:16px}
 <p>一周为一个周期。按计划练完，动作稳定、每组还能做 2 次时，下周手动升一档。没练完或太吃力就维持原档。切换周期不会改变组数或重量。</p>
 <p>每升一档，主要力量动作每组加 1 次。单侧动作每侧各加 1 次，达到上限后不再增加。热身、活动日、恢复和计时动作不变。</p>
 <div id="levelTable"></div>
-<p>不会记住你的选择。刷新或重新加载后，直接选择你当前的周期。</p>
+<p>今天选择的周期会一起保存。第二天打开时，请手动点选你所在的周期。</p>
 </details></section>
 <nav aria-label="每周循环计划" id="week"></nav>
 <div class="grid">
@@ -190,7 +251,7 @@ button{touch-action:manipulation}select{font-size:16px}
 <p>首次加量可选 15 分钟版。换动作预留 20 秒，每轮休息 60 秒，呼吸没恢复就延长。时间紧可少练一组。用力时呼气，出现疼痛就停止。打球后疲劳时选轻松恢复，也可以直接休息。</p>
 </details>
 </aside></div>
-<footer>仅在当前页面打卡 · 不保存或上传训练记录 · 刷新后请重选周期</footer>
+<footer>当天进度自动保存在本机 · 配对后加密同步 · 北京时间零点换日</footer>
 </main><div class="toast" id="toast" role="status"></div>
 <dialog id="viewer" aria-labelledby="moveName">
 <div class="line"><div><small id="moveTool"></small><h2 id="moveName"></h2></div><button class="pill" id="dismiss" autofocus>关闭 ×</button></div>
@@ -669,16 +730,17 @@ function showCycle(){
 $('levels').onclick=e=>{
  const n=Number(e.target.dataset.level);if(!n||n===level)return;
  if((done.size||signed)&&!confirm('切换周期会清空今天的勾选和打卡。确定切换吗？'))return;
- level=n;done.clear();signed=false;render();tell('已切换到第 '+n+' 周期')
+ level=n;done.clear();signed=false;render();changed();tell('已切换到第 '+n+' 周期')
 };
 
 let brief=false,today,day,key,light=false,done=new Set(),signed=false,total=0,duration=60,remaining=60,until=0,toastId;
 function tell(msg){clearTimeout(toastId);$('toast').textContent=msg;toastId=setTimeout(()=>$('toast').textContent='',2800)}
 function sync(){
- const now=new Date(),k=now.toDateString();
+ const k=localDay(),now=new Date(k+"T00:00:00Z");
  if(key===k)return;
- if(viewer.open)viewer.close();key=k;today=day=(now.getDay()+6)%7;done.clear();signed=light=brief=false;
- $('date').textContent=now.getMonth()+1+'月'+now.getDate()+'日 · 星期'+names[today];
+ if(viewer.open)viewer.close();if($('devices').open)$('devices').close();
+ key=k;today=day=(now.getUTCDay()+6)%7;restore();
+ $('date').textContent=now.getUTCMonth()+1+'月'+now.getUTCDate()+'日 · 星期'+names[today];
  render();
 }
 function render(){
@@ -792,12 +854,12 @@ $('short').onclick=e=>{
   return !minutes||j<(minutes===15&&i<2?2:1)
  }));
  if(retained.size<done.size&&!confirm('缩短计划会取消超出新轮数的勾选，保留其余进度。继续吗？'))return;
- done=retained;brief=minutes;signed=false;render()
+ done=retained;brief=minutes;signed=false;render();changed()
 };
 $('mode').onclick=()=>{
  if(day!==today)return back();
- if((done.size||signed)&&!confirm('切换计划将清空本页已勾选的组数和打卡状态，继续吗？'))return;
- light=!light;done.clear();signed=false;render();
+ if((done.size||signed)&&!confirm('切换计划会清空今天已勾选的组数和打卡。配对后也会同步这一更改。继续吗？'))return;
+ light=!light;done.clear();signed=false;brief=0;render();changed();
 };
 $('items').onclick=e=>{
  const id=e.target.dataset.set;if(!id||day!==today)return;
@@ -808,22 +870,359 @@ $('items').onclick=e=>{
   const change=paired&&just.first&&upNext.block===just.block&&upNext.round===just.round;
   setDuration(change?20:roundRest,change);start()
  }else {setDuration(roundRest);tell('所有组已完成，放松后记得打卡。')}}
- progress();
+ progress();changed();
 };
 $('check').onclick=()=>{
  if(day!==today)return back();
  if(done.size!==total)return;
- signed=!signed;reset();progress();tell(signed?'今日打卡成功':'已撤销打卡');
+ signed=!signed;reset();progress();changed();tell(signed?'今日打卡成功':'已撤销打卡');
 };
+// Only the pairing key survives a date change. No training data in URLs or cookies.
+const PHONE=/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const LOCAL_FILE=location.protocol==='file:';
+const ENDPOINT='https://halfcourt-lift.packedyew512.chatgpt.site/api/today';
+const DAY_STORE='halfcourt:today:v1',PAIR_STORE='halfcourt:pair:v1';
+const ABC='0123456789ABCDEFGHJKMNPQRSTVWXYZ',encoder=new TextEncoder();
+const startEmpty=()=>({level:1,brief:0,light:false,done:[],signed:false});
+let seed='',dataOk=true,pairOk=true,base=null,pending=false,conflictState=null,lastRead=0;
+let generation=0,working=false,requestAbort=null,retryID,statusKind='local',failed=0,deviceMessage='',connectionOK=navigator.onLine;
+function localDay(){return new Date(Date.now()+28800000).toISOString().slice(0,10)}
+function snap(){return {level,brief:Number(brief),light,done:[...done].sort(),signed}}
+function shape(s){return [s.level,s.brief,s.light].join('/')}
+function eq(a,b){return JSON.stringify(a)===JSON.stringify(b)}
+function allowed(s){
+ const list=(s.light?recovery:plans[today])[7],ids=[];
+ list.forEach((entry,i)=>{
+  const n=s.brief===10?1:s.brief===15?(i<2?2:1):entry[1];
+  for(let j=0;j<n;j++)ids.push(i+'-'+j)
+ });
+ return ids
+}
+function checked(raw){
+ if(!raw||!Number.isInteger(raw.level)||raw.level<1||raw.level>5||![0,10,15].includes(raw.brief)||
+    typeof raw.light!=='boolean'||typeof raw.signed!=='boolean'||!Array.isArray(raw.done)||raw.done.length>10)throw Error('invalid');
+ if(raw.brief&&(raw.light||today===2||today===6||(today===5&&raw.brief===15)))throw Error('invalid');
+ const ids=allowed(raw);
+ if(raw.done.some(id=>!ids.includes(id))||new Set(raw.done).size!==raw.done.length||(raw.signed&&raw.done.length!==ids.length))throw Error('invalid');
+ return {level:raw.level,brief:raw.brief,light:raw.light,done:raw.done.slice().sort(),signed:raw.signed}
+}
+function installSnapshot(s,refresh=true){
+ const was=snap();
+ level=s.level;brief=s.brief;light=s.light;signed=s.signed;done=new Set(s.done);
+ if(refresh&&!eq(was,s)){
+  if(shape(was)!==shape(s))render();
+  else {if(day===today)reset();progress()}
+ }
+}
+function persist(){
+ const value={date:key,state:snap(),base,pending,owner:seed.slice(-8)};
+ try{
+  if(key!==localDay())return;
+  localStorage.setItem(DAY_STORE,JSON.stringify(value));
+  dataOk=true
+ }catch{dataOk=false}
+}
+function cancelRequests(){
+ generation++;clearTimeout(retryID);requestAbort?.abort();requestAbort=null;
+ conflictState=null;working=false;failed=0;lastRead=0;deviceMessage=''
+}
+function restore(){
+ cancelRequests();base=null;pending=false;seed='';level=1;
+ let state=startEmpty();
+ try{
+  const stored=localStorage.getItem(PAIR_STORE)||'';
+  if(!LOCAL_FILE&&/^[0-9A-HJKMNP-TV-Z]{28}$/.test(stored))seed=stored;
+  const text=localStorage.getItem(DAY_STORE);
+  if(text){
+   const record=JSON.parse(text);
+   if(record.date===key){
+    state=checked(record.state);
+    if(seed&&record.owner===seed.slice(-8)){
+     base=record.base?checked(record.base):null;
+     pending=Boolean(record.pending)
+    }else if(seed)pending=!eq(state,startEmpty())
+   }else localStorage.removeItem(DAY_STORE)
+  }
+ }catch{dataOk=false}
+ installSnapshot(state,false);
+ statusKind=seed?'waiting':'local';
+ refreshSyncUI();
+ if(seed)schedule(0)
+}
+function changed(){
+ if(localDay()!==key){sync();return}
+ if(seed)pending=true;
+ persist();
+ if(seed){if(!conflictState)statusKind='waiting';schedule(100)}
+ refreshSyncUI()
+}
+function padded(n){return String(n).padStart(2,'0')}
+function showStatusTime(){const t=new Date(lastRead);return padded(t.getHours())+':'+padded(t.getMinutes())}
+function describe(s){return '周期 '+s.level+' · '+(s.light?'恢复':s.brief?s.brief+' 分钟':'标准')+' · '+s.done.length+'/'+allowed(s).length+' 组'+(s.signed?' · 已打卡':'')}
+function refreshSyncUI(){
+ const pairedNow=!!seed,online=navigator.onLine&&connectionOK;
+ const needNet=PHONE&&!online&&!LOCAL_FILE;
+ let title='今日自动保存',hint='仅本机 · 尚未配对',warn=false,msg='每次勾选都会保存在本机。关闭后在同一浏览器或主屏幕 App 打开可恢复。';
+ if(LOCAL_FILE){hint='本地文件 · 仅本机保存'}
+ else if(pairedNow){
+  if(conflictState){title='两端方案不同';hint='选择要保留的进度';warn=true;msg='已暂停同步，请选择需保留的训练方案。'}
+  else if(!online||statusKind==='error'){
+   title='本机已保存 · 未同步';hint=!online?'网络断开，联网后重试':'连接失败 · 可手动传进度';warn=true;
+   msg=!online?'当前断网。联网后自动重试。':deviceMessage||'无法连接同步服务。请稍后重试，或复制加密进度码。'
+  }else if(pending||working&&!lastRead||!lastRead){
+   title='本机已保存';hint=pending?'等待同步':'正在连接';msg='正在检查另一台设备的进度。'
+  }else{
+   title='今日进度已同步';hint=showStatusTime()+' 更新 · 尾号 '+seed.slice(-4);msg='与同一密钥的设备共享当天进度。页面可见时自动检查更新。'
+  }
+ }
+ if(!dataOk||!pairOk){title='本机存储不可用';hint='请勿关闭，检查浏览器设置';warn=true;msg='浏览器未能保存本机数据。请关闭无痕模式或释放存储空间，并妥善保管配对密钥。'}
+ $('syncTitle').textContent=title;$('syncMeta').textContent=hint;
+ $('syncLink').textContent=LOCAL_FILE?'在线版':pairedNow?(warn?'检查同步':'同步管理'):'配对设备';
+ $('showSync').dataset.kind=warn?'warn':'ok';
+ $('deviceSummary').textContent=describe(snap());
+ $('deviceStatus').textContent=msg;
+ $('connectionNote').hidden=!needNet;
+ $('connectionNote').textContent=needNet?'手机已离线，可查看已保存进度。请联网后继续训练和打卡。':'';
+ $('onlineSettings').hidden=LOCAL_FILE;
+ $('onDisk').hidden=!LOCAL_FILE;
+ $('conflict').hidden=!conflictState;
+ if(conflictState)$('conflictText').textContent='本机 '+describe(snap())+'。云端 '+describe(conflictState)+'。';
+ $('connected').hidden=!pairedNow;
+ $('disconnected').hidden=pairedNow;
+ $('transport').hidden=$('leavePair').hidden=!pairedNow;
+ $('finger').textContent=seed.slice(-4);
+ $('joinTitle').textContent=pairedNow?'改用另一把密钥':'已有密钥？在这里输入';
+ $('syncNow').disabled=working||!!conflictState;
+}
+function mobileLocked(){return PHONE&&!LOCAL_FILE&&(!connectionOK||!navigator.onLine)}
+function protectEdits(e){
+ const btn=e.target.closest('button');if(!btn)return;
+ const edit=btn.matches('[data-set],[data-level],[data-length],#importDay')||day===today&&btn.matches('#check,#mode');
+ if(!edit)return;
+ if(localDay()!==key){e.stopImmediatePropagation();sync();tell('已换日，请确认今天的动作。');return}
+ if(mobileLocked()){e.stopImmediatePropagation();tell('手机请联网后再记录');return}
+ if(conflictState){e.stopImmediatePropagation();if(!$('devices').open)$('devices').showModal();tell('请先处理两端的训练方案');return}
+}
+document.addEventListener('click',protectEdits,true);
+function b64(arr){return btoa(String.fromCharCode(...arr)).replaceAll('+','-').replaceAll('/','_').replace(/=+$/,'')}
+function un64(text){return Uint8Array.from(atob(text.replaceAll('-','+').replaceAll('_','/')),s=>s.charCodeAt(0))}
+async function hash(text){return new Uint8Array(await crypto.subtle.digest('SHA-256',encoder.encode(text)))}
+async function checksum(value){const h=await hash('halfcourt-check:'+value);return ABC[h[0]&31]+ABC[h[1]&31]}
+async function newSecret(){
+ const raw=Array.from(crypto.getRandomValues(new Uint8Array(26)),b=>ABC[b&31]).join('');
+ return raw+await checksum(raw)
+}
+function pretty(s){return s.match(/.{1,4}/g)?.join('-')||''}
+async function keys(code,date){
+ const room=b64(await hash('halfcourt-room:v1:'+date+':'+code));
+ const key=await crypto.subtle.importKey('raw',await hash('halfcourt-seal:v1:'+date+':'+code),'AES-GCM',false,['encrypt','decrypt']);
+ return {room,key,date}
+}
+function options(k,iv,context){return {name:'AES-GCM',iv,additionalData:encoder.encode('half:v1:'+k.date+':'+context)}}
+async function seal(k,s,context){
+ const iv=crypto.getRandomValues(new Uint8Array(12));
+ const data=await crypto.subtle.encrypt(options(k,iv,context),k.key,encoder.encode(JSON.stringify(s)));
+ return b64(new Uint8Array([...iv,...new Uint8Array(data)]))
+}
+async function openData(k,msg,context){
+ if(typeof msg!=='string'||!/^[a-zA-Z0-9_-]{55,1200}$/.test(msg))throw Error('invalid');
+ const bytes=un64(msg);
+ const result=await crypto.subtle.decrypt(options(k,bytes.slice(0,12),context),k.key,bytes.slice(12));
+ return checked(JSON.parse(new TextDecoder().decode(result)))
+}
+function mergeState(before,local,remote){
+ if(eq(local,remote)||eq(remote,before))return local;
+ if(eq(local,before))return remote;
+ if(shape(local)!==shape(remote))return null;
+ const prev=before&&shape(before)===shape(local)?before:startEmpty();
+ const merged=allowed(local).filter(id=>{
+  const was=prev.done.includes(id),mine=local.done.includes(id);
+  return mine!==was?mine:remote.done.includes(id)
+ }).sort();
+ const sign=local.signed!==prev.signed?local.signed:remote.signed;
+ return {...local,done:merged,signed:sign&&merged.length===allowed(local).length}
+}
+async function exchange(k,write,g){
+ if(g!==generation||localDay()!==k.date)throw Error('old');
+ const ac=new AbortController();requestAbort=ac;
+ const timer=setTimeout(()=>ac.abort(),10000);
+ try{
+  const resp=await fetch(ENDPOINT,{method:'POST',body:JSON.stringify({room:k.room,day:k.date,...write}),cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',redirect:'error',signal:ac.signal});
+  if((!resp.ok&&resp.status!==409)||!resp.headers.get('content-type')?.includes('application/json'))throw Error('network');
+  const out=await resp.json();
+  if(out.error==='day')throw Error('day');
+  if(out.day!==k.date||!Number.isSafeInteger(out.rev)||out.rev<0||!out.rev&&out.payload!==null)throw Error('invalid');
+  return {...out,conflict:resp.status===409}
+ }finally{clearTimeout(timer);if(requestAbort===ac)requestAbort=null}
+}
+function schedule(delay){
+ clearTimeout(retryID);
+ if(!seed||conflictState||LOCAL_FILE)return;
+ retryID=setTimeout(runSync,delay)
+}
+async function runSync(){
+ if(!seed||LOCAL_FILE||working||conflictState)return;
+ if(!navigator.onLine){refreshSyncUI();return}
+ if(document.hidden&&!pending)return;
+ const g=generation;
+ const valid=()=>generation===g&&key===localDay();
+ working=true;refreshSyncUI();
+ try{
+  const k=await keys(seed,key);
+  let reply=await exchange(k,{},g);
+  for(let loop=0;loop<5&&valid();loop++){
+   const remote=reply.rev?await openData(k,reply.payload,'cloud/'+reply.rev):null;
+   if(!valid())return;
+   const local=snap();
+   const merged=!remote?local:pending?mergeState(base,local,remote):remote;
+   if(!merged){conflictState=remote;statusKind='conflict';persist();return}
+   if(!eq(local,merged))installSnapshot(merged);
+   base=remote;
+   pending=remote?!eq(remote,merged):!eq(merged,startEmpty());
+   persist();
+   if(!pending)break;
+   const payload=await seal(k,merged,'cloud/'+(reply.rev+1));
+   if(!valid())return;
+   reply=await exchange(k,{rev:reply.rev,payload},g);
+   if(!valid())return;
+   if(!reply.conflict){
+    if(reply.payload!==payload)throw Error('invalid');
+    base=merged;pending=!eq(snap(),merged);persist();break
+   }
+  }
+  if(!valid())return;
+  failed=0;lastRead=Date.now();statusKind='ok';deviceMessage=''
+ }catch(err){
+  if(!valid())return;
+  failed++;statusKind='error';
+  deviceMessage=err.message==='day'?'设备日期与服务器不一致，请检查系统时间。':
+   (err.name==='OperationError'||err.message==='invalid')?'无法验证云端密文，已保留本机进度。请核对密钥。':
+   '同步服务未连接。记录仍在本机，稍后会重试。也可以用下面的加密进度码手动传递。'
+ }finally{
+  if(g===generation){
+   working=false;refreshSyncUI();
+   if(!document.hidden&&navigator.onLine)schedule(failed?Math.min(120000,10000*2**Math.min(4,failed-1)):pending?180:15000)
+  }
+ }
+}
+
+function clearSensitive(){
+ $('pairValue').value='';$('keyField').hidden=true;
+ $('inPair').value='';$('packet').value='';$('notice').textContent='';
+ $('joinBox').open=$('transport').open=false;
+ $('reveal').textContent='显示配对密钥'
+}
+function revealSecret(){
+ $('pairValue').value=pretty(seed);
+ $('keyField').hidden=false;$('reveal').textContent='隐藏配对密钥'
+}
+function switchSeed(newValue){
+ cancelRequests();clearSensitive();
+ seed=newValue;base=null;pending=!!seed&&!eq(snap(),startEmpty());
+ try{
+  if(seed)localStorage.setItem(PAIR_STORE,seed);else localStorage.removeItem(PAIR_STORE);
+  pairOk=true
+ }catch{pairOk=false}
+ persist();statusKind=seed?'waiting':'local';refreshSyncUI();schedule(0)
+}
+function note(text){$('notice').textContent=text}
+async function copyField(field){
+ try{
+  await navigator.clipboard.writeText(field.value);
+  note('已复制。请只发送给自己的另一台设备。')
+ }catch{
+  field.focus();field.select();field.setSelectionRange(0,field.value.length);note('请长按选中的内容，选择「复制」。')
+ }
+}
+$('showSync').onclick=()=>{clearSensitive();refreshSyncUI();$('devices').showModal();$('devices').scrollTop=0};
+$('hideSync').onclick=()=>$('devices').close();
+$('devices').addEventListener('close',clearSensitive);
+$('makePair').onclick=async()=>{
+ if(seed)return;
+ try{
+  const fresh=await newSecret();
+  switchSeed(fresh);revealSecret();
+  note('另一台设备请选「已有密钥」，不要再生成。')
+ }catch{note('当前浏览器不支持加密，请使用新版 Safari 或 Edge。')}
+};
+$('joinPair').onclick=async()=>{
+ const code=$('inPair').value.toUpperCase().replace(/[\s-]/g,'').replaceAll('O','0').replace(/[IL]/g,'1');
+ try{
+  if(!/^[0-9A-HJKMNP-TV-Z]{28}$/.test(code)||await checksum(code.slice(0,26))!==code.slice(26)){
+   note('密钥格式或校验不符，请完整复制另一台设备的密钥。');return
+  }
+  if(code===seed){note('当前已经使用这把密钥。');schedule(0);return}
+  if(seed&&!confirm('更换密钥后将保留本机今日进度并与新设备合并，确定更换吗？'))return;
+  switchSeed(code);note('已导入密钥。请核对两端尾号和同步状态。')
+ }catch{note('当前浏览器不支持加密，请使用新版 Safari 或 Edge。')}
+};
+$('reveal').onclick=()=>{if($('keyField').hidden)revealSecret();else{$('pairValue').value='';$('keyField').hidden=true;$('reveal').textContent='显示配对密钥'}};
+$('copyPair').onclick=()=>copyField($('pairValue'));
+$('syncNow').onclick=()=>{note('');failed=0;statusKind='waiting';lastRead=0;refreshSyncUI();schedule(0)};
+$('leavePair').onclick=()=>{
+ if(!confirm('仅解除这台设备的配对，保留本机今天的进度。另一台设备仍能使用原密钥。是否解除？'))return;
+ switchSeed('');note('已解除配对。')
+};
+$('useRemote').onclick=()=>{
+ if(!conflictState||mobileLocked())return;
+ if(!confirm('用云端的方案和进度替换本机今天的进度？'))return;
+ const remote=conflictState;conflictState=null;installSnapshot(remote);base=remote;pending=false;persist();refreshSyncUI();schedule(0)
+};
+$('useHere').onclick=()=>{
+ if(!conflictState||mobileLocked())return;
+ if(!confirm('保留本机今天的方案，替换刚刚看到的云端进度？'))return;
+ base=conflictState;conflictState=null;pending=true;changed()
+};
+$('exportDay').onclick=async()=>{
+ try{
+  const gen=generation,k=await keys(seed,key);
+  const msg=await seal(k,snap(),'handoff');
+  if(gen!==generation||!seed||!$('devices').open)return;
+  $('packet').value='HC1.'+key+'.'+msg;
+  await copyField($('packet'))
+ }catch{note('生成进度码失败，请检查浏览器是否支持加密。')}
+};
+$('importDay').onclick=async()=>{
+ try{
+  const [prefix,date,packet,...extra]=$('packet').value.replace(/\s/g,'').split('.');
+  if(prefix!=='HC1'||!packet||extra.length)throw Error();
+  if(date!==key){note('只能导入今天的进度码，以北京时间为准。');return}
+  const gen=generation;
+  const other=await openData(await keys(seed,date),packet,'handoff');
+  if(gen!==generation||!seed||key!==localDay())return;
+  const combined=shape(snap())===shape(other)?mergeState(null,snap(),other):other;
+  if(!confirm('收到 '+describe(other)+'。'+(shape(snap())===shape(other)?'合并两端已完成的组？':'两端方案不同，将替换本机进度，继续吗？')))return;
+  cancelRequests();installSnapshot(combined);changed();$('packet').value='';note('已导入本机。自动同步状态请看上方。')
+ }catch{note('无法验证进度码，请检查两端密钥是否相同，并完整复制进度码。')}
+};
+window.addEventListener('offline',()=>{connectionOK=false;refreshSyncUI()});
+window.addEventListener('online',()=>{connectionOK=true;refreshSyncUI();schedule(0)});
+window.addEventListener('storage',e=>{
+ if(e.key!==DAY_STORE&&e.key!==PAIR_STORE&&e.key!==null)return;
+ if(e.key===DAY_STORE&&e.newValue){
+  try{
+   const record=JSON.parse(e.newValue);
+   if(record.date===key&&record.owner===seed.slice(-8)&&eq(record.state,snap()))return
+  }catch{}
+ }
+ clearSensitive();key=null;sync()
+});
+document.addEventListener('visibilitychange',()=>{
+ if(document.hidden){clearTimeout(retryID);if($('devices').open)clearSensitive();if(pending&&!working)runSync()}
+ else{connectionOK=navigator.onLine;sync();refreshSyncUI();schedule(0)}
+});
+window.addEventListener('pageshow',e=>{if(e.persisted){key=null;sync()}});
+
 sync();setInterval(()=>{sync();if(until)clock()},500);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){sync();clock()}});
-window.addEventListener('pageshow',e=>{if(e.persisted){key=null;level=1;sync()}});
+
 if(navigator.standalone||matchMedia('(display-mode: standalone)').matches){
  $('guideName').textContent='已从主屏幕启动';
  $('howTo').hidden=true
 }
 async function offlineStatus(){
  const ready=$('ready');
+ if(LOCAL_FILE){ready.textContent='本地文件';return}
  if(!('serviceWorker' in navigator&&window.isSecureContext&&'caches' in window)){
   ready.textContent='在线使用';return
  }
@@ -831,8 +1230,8 @@ async function offlineStatus(){
  try{
   const reg=await navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'});
   await navigator.serviceWorker.ready;
-  const cached=await caches.match(reg.scope,{cacheName:'halfcourt-static-v2'});
-  ready.textContent=cached?'离线就绪':'等待更新';
+  const cached=await caches.match(reg.scope,{cacheName:'halfcourt-static-v3'});
+  ready.textContent=cached?'演示已缓存':'等待更新';
  }catch{ready.textContent='请联网使用'}
  finally{clearTimeout(pending)}
 }
